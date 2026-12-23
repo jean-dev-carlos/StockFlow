@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using StockFlow.Api.Data;
-using StockFlow.Api.Models;
 
 namespace StockFlow.Api.Controllers;
 
@@ -43,6 +41,8 @@ public class CategoriasController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Categoria>> Criar(Categoria categoria)
     {
+        categoria.Id = 0;
+        categoria.Nome = categoria.Nome.Trim();
         _context.Categorias.Add(categoria);
         await _context.SaveChangesAsync();
 
@@ -64,6 +64,7 @@ public class CategoriasController : ControllerBase
             return NotFound();
         }
 
+        categoria.Nome = categoria.Nome.Trim();
         _context.Entry(categoria).State = EntityState.Modified;
         await _context.SaveChangesAsync();
 
@@ -80,6 +81,8 @@ public class CategoriasController : ControllerBase
             return NotFound();
         }
 
+        if (await _context.Produtos.AnyAsync(p => p.CategoriaId == id))
+            return Conflict("Há produtos nessa categoria.");
         _context.Categorias.Remove(categoria);
         await _context.SaveChangesAsync();
 
